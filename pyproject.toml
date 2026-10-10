@@ -14,3 +14,15 @@ exclude = [
     'cmake-build-debug/',
     '/setup\.py$'
 ]
+
+[project]
+name = "ap-parvaz-agro"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "empy==3.3.4",
+    "pexpect>=4.9.0",
+    "future>=1.0.0",
+    "dronecan>=1.0.27",
+    "mavproxy>=1.8.75",
+]
