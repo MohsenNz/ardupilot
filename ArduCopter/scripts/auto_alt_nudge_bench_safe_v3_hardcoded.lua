@@ -1,4 +1,5 @@
 -- auto_alt_nudge_bench_safe.lua
+-- ALT_OFS sent every loop (Parvaz Agro OFS tile): silence means no script.
 -- ArduCopter 4.6.x
 --
 -- Flight behavior:
@@ -232,7 +233,10 @@ local function reset_after_arm_state_change(armed)
     end
 end
 
-local function update()
+local update
+
+-- One loop of the nudge; returns the delay before the next, in ms.
+local function step()
     local now_ms = millis()
     local dt = (now_ms - last_loop_ms):tofloat() * 0.001
     last_loop_ms = now_ms
@@ -266,7 +270,7 @@ local function update()
         neutral_seen = false
         rc_loss_reported = false
 
-        return update, INACTIVE_UPDATE_MS
+        return INACTIVE_UPDATE_MS
     end
 
     if not control_was_active then
@@ -304,7 +308,7 @@ local function update()
             rc_loss_reported = true
         end
 
-        return update, UPDATE_MS
+        return UPDATE_MS
     end
 
     local throttle_pwm = rc:get_pwm(throttle_ch)
@@ -314,7 +318,7 @@ local function update()
         neutral_seen = false
         last_rate_mps = 0.0
 
-        return update, UPDATE_MS
+        return UPDATE_MS
     end
 
     rc_loss_reported = false
@@ -335,7 +339,7 @@ local function update()
             )
         end
 
-        return update, UPDATE_MS
+        return UPDATE_MS
     end
 
     local requested_rate_mps = requested_up_rate_mps(throttle_pwm)
@@ -345,7 +349,6 @@ local function update()
     if requested_rate_mps == 0.0
         and last_rate_mps ~= 0.0
         and actual_up_m ~= nil then
-
         target_up_m = actual_up_m
     else
         -- Cumulative integration:
@@ -362,12 +365,9 @@ local function update()
 
     if target_up_m >= MAX_UP_OFFSET_M
         and requested_rate_mps > 0.0 then
-
         requested_rate_mps = 0.0
-
     elseif target_up_m <= 0.0
         and requested_rate_mps < 0.0 then
-
         requested_rate_mps = 0.0
     end
 
@@ -392,9 +392,6 @@ local function update()
 
     actual_up_m = current_up_offset_m() or target_up_m
 
-    -- View this as NAMED_VALUE_FLOAT in telemetry/logging tools.
-    gcs:send_named_float("ALT_OFS", actual_up_m)
-
     if (now_ms - last_report_ms):tofloat() >= REPORT_MS then
         last_report_ms = now_ms
 
@@ -410,7 +407,15 @@ local function update()
         )
     end
 
-    return update, UPDATE_MS
+    return UPDATE_MS
+end
+
+-- ALT_OFS on every loop, active or not, so silence means no script (app: NoSensor).
+-- View it as NAMED_VALUE_FLOAT in telemetry/logging tools.
+update = function()
+    local interval_ms = step()
+    gcs:send_named_float("ALT_OFS", current_up_offset_m() or target_up_m)
+    return update, interval_ms
 end
 
 gcs:send_text(

@@ -1,0 +1,7 @@
+SCR_ENABLE      1     # Lua scripting (alt nudge script)
+
+RNGFND1_TYPE    100   # SITL rangefinder
+RNGFND1_MAX_CM  700
+RNGFND1_MIN_CM  20
+RNGFND1_ORIENT  25    # down
+WPNAV_RFND_USE  1

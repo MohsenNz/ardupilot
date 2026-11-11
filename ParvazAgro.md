@@ -1,8 +1,24 @@
 # ParvazAgro.md
 
+Clone the project:
 ```
-cd ArduCopter
-../Tools/autotest/sim_vehicle.py -v ArduCopter --custom-location=29.777548,52.5304846,0,0 --console --map
+git clone --recurse-submodules https://github.com/MohsenNz/ardupilot.git
+git submodule update --init --recursive
+```
+
+Install dependencies:
+```
+uv sync
+```
+
+Enter dev shell:
+```
+source .venv/bin/activate
+```
+
+Run ArduCopter:
+```
+Tools/autotest/sim_vehicle.py -w -v ArduCopter --custom-location=29.777548,52.5304846,1799,0 --console --map --add-param-file=ArduCopter/parvazagro_sitl.parm
 ```
 
 It will listen on ports:
@@ -14,11 +30,7 @@ It will listen on ports:
 
 Each port only accept one client at a time.
 
-## Scripting
-
-In the MAVProxy console, enable scripting and reboot the sim:
-
+Exist from dev shell:
 ```
-param set SCR_ENABLE 1
-reboot
+deactivate
 ```
