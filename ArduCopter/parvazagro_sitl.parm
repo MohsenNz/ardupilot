@@ -1,4 +1,6 @@
-SCR_ENABLE      1     # Lua scripting (alt nudge script)
+SCR_ENABLE      1     # Lua scripting
+FRAME_TYPE      1     # Quad X for ground_motor_cut.lua
+RC8_OPTION      300   # Simulated motor-cut enable switch
 
 RNGFND1_TYPE    100   # SITL rangefinder
 RNGFND1_MAX_CM  700
